@@ -1,0 +1,4 @@
+tests-standalone/build/
+tests-standalone/vcvars_log.txt
+Intermediate/
+Binaries/**/Intermediate/
