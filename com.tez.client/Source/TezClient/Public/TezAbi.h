@@ -134,9 +134,11 @@ TEZ_STATIC_ASSERT(offsetof(struct TezPlayer, facing) == 0x14, tez_pl_facing);
 /* ── exported function signatures (typedefs for dynamic loading) ───────── */
 /* All are extern "C" (cdecl) with exactly the 12 names below.             */
 
-/* tez_client_connect — lib.rs L202. addr "host:port"; token may be
- * null/0-length for unauthenticated servers; room may be NULL to connect
- * without joining. Non-blocking; returns NULL on bad arguments. */
+/* tez_client_connect — lib.rs L202. addr "host:port" (UDP) or a
+ * "ws://…" / "wss://…" WebSocket-tunnel URL (scheme selects transport; the
+ * ABI is unchanged). token may be null/0-length for unauthenticated
+ * servers; room may be NULL to connect without joining. Non-blocking;
+ * returns NULL on bad arguments. */
 typedef TezClient *(*TezClientConnectFn)(const char *addr,
                                          const uint8_t *token,
                                          size_t token_len,

@@ -53,6 +53,20 @@ enum class ETezPhase : uint8
 };
 
 /**
+ * How Connect reaches the Tez engine. The native library picks the
+ * transport from the address scheme: "host:port" is raw UDP, a
+ * "ws://" / "wss://" URL is a WebSocket tunnel through a TezBridge.
+ */
+UENUM(BlueprintType)
+enum class ETezTransport : uint8
+{
+	/** Direct UDP to the engine node. */
+	Udp       UMETA(DisplayName = "UDP (port 9000)"),
+	/** One binary WebSocket frame = one Tez datagram, relayed by TezBridge. */
+	WebSocket UMETA(DisplayName = "WebSocket / TCP"),
+};
+
+/**
  * One player from the local snapshot mirror.
  * Blueprint-friendly unpack of the native `TezPlayer` (24 bytes, lib.rs L79-86).
  */

@@ -75,14 +75,30 @@ bool UTezClient::Connect(const FString& ServerHost, const TArray<uint8>& Token, 
 		LastError = InitError; // already logged by the loader
 		return false;
 	}
-	if (ServerHost.IsEmpty())
+
+	// Transport toggle: WebSocket passes the scheme-prefixed BridgeUrl
+	// straight through (the native client selects the tunnel transport from
+	// the ws:// / wss:// scheme); UDP keeps the classic "host:port" string.
+	const bool bUseTunnel = (Transport == ETezTransport::WebSocket);
+	const FString& Target = bUseTunnel ? BridgeUrl : ServerHost;
+	if (Target.IsEmpty())
 	{
-		LastError = TEXT("ServerHost is empty (expected \"host:port\").");
+		LastError = bUseTunnel
+			? TEXT("BridgeUrl is empty (expected \"ws://…\" or \"wss://…\").")
+			: TEXT("ServerHost is empty (expected \"host:port\").");
+		UE_LOG(LogTezClient, Warning, TEXT("%s"), *LastError);
+		return false;
+	}
+	if (bUseTunnel && !Target.StartsWith(TEXT("ws://"), ESearchCase::IgnoreCase)
+	              && !Target.StartsWith(TEXT("wss://"), ESearchCase::IgnoreCase))
+	{
+		LastError = FString::Printf(TEXT("BridgeUrl \"%s\" must start with ws:// or wss://."),
+		                            *Target);
 		UE_LOG(LogTezClient, Warning, TEXT("%s"), *LastError);
 		return false;
 	}
 
-	const FTCHARToUTF8 Utf8Host(*ServerHost);
+	const FTCHARToUTF8 Utf8Host(*Target);
 	const FTCHARToUTF8 Utf8Room(*Room);
 	const char* RoomArg = Room.IsEmpty() ? nullptr : Utf8Room.Get();
 	const uint8* TokenArg = Token.Num() > 0 ? Token.GetData() : nullptr;
@@ -94,13 +110,14 @@ bool UTezClient::Connect(const FString& ServerHost, const TArray<uint8>& Token, 
 	{
 		LastError = FString::Printf(TEXT("tez_client_connect(\"%s\") returned null "
 		                                 "(bad address/token, or the native library refused)."),
-		                            *ServerHost);
+		                            *Target);
 		UE_LOG(LogTezClient, Error, TEXT("%s"), *LastError);
 		return false;
 	}
 
-	UE_LOG(LogTezClient, Log, TEXT("Tez client connecting to %s%s%s (token %d bytes)."),
-	       *ServerHost, RoomArg ? TEXT(", room ") : TEXT(""), RoomArg ? RoomArg : TEXT(""),
+	UE_LOG(LogTezClient, Log, TEXT("Tez client connecting to %s via %s%s%s (token %d bytes)."),
+	       *Target, bUseTunnel ? TEXT("WebSocket tunnel") : TEXT("UDP"),
+	       RoomArg ? TEXT(", room ") : TEXT(""), RoomArg ? RoomArg : TEXT(""),
 	       Token.Num());
 	return true;
 }

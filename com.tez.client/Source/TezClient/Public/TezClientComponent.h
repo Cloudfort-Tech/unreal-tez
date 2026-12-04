@@ -43,8 +43,11 @@ public:
 	// ── lifecycle ────────────────────────────────────────────────────────
 
 	/**
-	 * Start connecting to "Host:Port" (e.g. "play.tez.gg:7777"). Non-blocking;
-	 * results arrive via OnConnected / OnJoined / OnDisconnected.
+	 * Start connecting. Non-blocking; results arrive via OnConnected /
+	 * OnJoined / OnDisconnected.
+	 * @param ServerHost  With Transport = UDP: "Host:Port" (e.g.
+	 *                    "play.tez.gg:7777"). With Transport = WebSocket
+	 *                    this is ignored and BridgeUrl is used instead.
 	 * @param Token  48-byte HMAC auth token from your backend; empty array for
 	 *               servers running without an auth key.
 	 * @param Room   Optional room to join immediately; empty = connect only.
@@ -155,6 +158,24 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
+
+	/**
+	 * Network path used by Connect / AutoConnect. WebSocket tunnels every
+	 * Tez datagram through a TezBridge (one binary WS frame = one raw UDP
+	 * datagram); cluster redirects are followed automatically by asking
+	 * the bridge to re-point the tunnel.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tez|Network")
+	ETezTransport Transport = ETezTransport::Udp;
+
+	/**
+	 * WebSocket tunnel URL used when Transport == WebSocket. Must start
+	 * with ws:// or wss:// (default: the production cloudfort bridge).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tez|Network",
+		meta = (EditCondition = "Transport == ETezTransport::WebSocket",
+		       EditConditionHides))
+	FString BridgeUrl = TEXT("wss://tez.cloudfort.ir/tez");
 
 	/** Auto-connect on BeginPlay using AutoConnectHost / AutoConnectRoom. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tez")
