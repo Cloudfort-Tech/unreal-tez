@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "0.1.0",
 	"FriendlyName": "Tez Realtime Client",
-	"description": "Blueprint-friendly realtime multiplayer client for the Tez engine. Wraps the native tez_client shared library (Rust cdylib) via a stable C ABI: join rooms, sync movement snapshots, send reliable actions/chat/custom events, automatic cluster redirects and reconnects.",
+	"Description": "Blueprint-friendly realtime multiplayer client for the Tez engine. Wraps the native tez_client shared library (Rust cdylib) via a stable C ABI: join rooms, sync movement snapshots, send reliable actions/chat/custom events, automatic cluster redirects and reconnects.",
 	"Category": "Networking",
 	"CreatedBy": "Tez",
 	"CreatedByURL": "https://tez.gg",
@@ -15,9 +15,7 @@
 	"IsExperimentalVersion": false,
 	"Installed": false,
 	"SupportedTargetPlatforms": [
-		"Win64",
-		"Linux",
-		"Mac"
+		"Win64"
 	],
 	"Modules": [
 		{
@@ -25,9 +23,7 @@
 			"Type": "Runtime",
 			"LoadingPhase": "Default",
 			"PlatformAllowList": [
-				"Win64",
-				"Linux",
-				"Mac"
+				"Win64"
 			]
 		}
 	]

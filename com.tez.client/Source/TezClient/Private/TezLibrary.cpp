@@ -98,6 +98,7 @@ bool FTezLibrary::Initialize(FString* OutError)
 			     "platform binary?)."),
 			*FriendlyPath));
 	}
+	DllHandle = Handle; // from here on Fail() frees it
 
 	// Resolve the 12 exports into the function table. Names and order match
 	// TEZ_ABI_EXPORT_NAMES in TezAbi.h one-for-one with TezAbiFunctions members.
@@ -137,7 +138,6 @@ bool FTezLibrary::Initialize(FString* OutError)
 			*FriendlyPath, Missing.Num(), *FString::Join(Missing, TEXT(", "))));
 	}
 
-	DllHandle = Handle;
 	LoadedPath = FriendlyPath;
 	bLoaded = true;
 

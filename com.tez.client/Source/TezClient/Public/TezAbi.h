@@ -36,10 +36,11 @@ extern "C" {
 #endif
 
 /* ── static assertion helper (fallback for pre-C11 compilers) ──────────── */
-#if (defined(__cplusplus) && __cplusplus >= 201103L) ||                            \
-    (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L) ||                   \
-    (defined(_MSC_VER) && _MSC_VER >= 1928 /* VS2019 16.8 supports C11 */)
+#if defined(__cplusplus)
 #define TEZ_STATIC_ASSERT(cond, tag) static_assert(cond, #tag)
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+/* the keyword; plain static_assert would need <assert.h> before C23 */
+#define TEZ_STATIC_ASSERT(cond, tag) _Static_assert(cond, #tag)
 #else
 #define TEZ_STATIC_ASSERT(cond, tag)                                                 \
     typedef char tez_static_assert_##tag[(cond) ? 1 : -1]

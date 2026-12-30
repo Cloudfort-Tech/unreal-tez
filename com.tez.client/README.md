@@ -30,8 +30,13 @@ platform file name:
 | Platform | Source (target/release)          | Destination                                  |
 |----------|----------------------------------|----------------------------------------------|
 | Windows  | `tez_client_cdylib.dll`          | `Binaries/Win64/tez_client.dll`              |
-| Linux    | `libtez_client.so`               | `Binaries/Linux/libtez_client.so`            |
-| macOS    | `libtez_client.dylib`            | `Binaries/Mac/libtez_client.dylib`           |
+| Linux    | `libtez_client_cdylib.so`        | `Binaries/Linux/libtez_client.so`            |
+| macOS    | `libtez_client_cdylib.dylib`     | `Binaries/Mac/libtez_client.dylib`           |
+
+Only the Windows library is included, so `TezClient.uplugin` lists only
+`Win64`. After adding a Linux or macOS library, add `"Linux"` or `"Mac"` to
+both `SupportedTargetPlatforms` and `PlatformAllowList` there. Packaging copies
+the library into the game by itself.
 
 If the library is missing or stale, `Connect()` fails with an explicit log
 message (`LogTezClient`) instead of crashing. For development you can also set

@@ -117,7 +117,7 @@ bool UTezClient::Connect(const FString& ServerHost, const TArray<uint8>& Token, 
 
 	UE_LOG(LogTezClient, Log, TEXT("Tez client connecting to %s via %s%s%s (token %d bytes)."),
 	       *Target, bUseTunnel ? TEXT("WebSocket tunnel") : TEXT("UDP"),
-	       RoomArg ? TEXT(", room ") : TEXT(""), RoomArg ? RoomArg : TEXT(""),
+	       RoomArg ? TEXT(", room ") : TEXT(""), *Room,
 	       Token.Num());
 	return true;
 }
