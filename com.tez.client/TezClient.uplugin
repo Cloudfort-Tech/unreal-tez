@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "0.1.0",
+	"VersionName": "0.1.1",
 	"FriendlyName": "Tez Realtime Client",
 	"Description": "Blueprint-friendly realtime multiplayer client for the Tez engine. Wraps the native tez_client shared library (Rust cdylib) via a stable C ABI: join rooms, sync movement snapshots, send reliable actions/chat/custom events, automatic cluster redirects and reconnects.",
 	"Category": "Networking",
