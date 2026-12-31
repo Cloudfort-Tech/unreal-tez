@@ -5,6 +5,7 @@
 // libtez_client.dylib) is resolved at RUNTIME through FPlatformProcess in
 // FTezLibrary, from this plugin's Binaries/<Platform>/ folder.
 
+using System.IO;
 using UnrealBuildTool;
 
 public class TezClient : ModuleRules
@@ -21,8 +22,24 @@ public class TezClient : ModuleRules
 			"Projects" // IPluginManager -> resolve Binaries relative to plugin BaseDir
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[]
+		// Nothing links against the native library, so packaging has to be told
+		// to ship it; without this a packaged game cannot find it.
+		string Library = null;
+		if (Target.Platform == UnrealTargetPlatform.Win64)
 		{
-		});
+			Library = "Win64/tez_client.dll";
+		}
+		else if (Target.Platform == UnrealTargetPlatform.Linux)
+		{
+			Library = "Linux/libtez_client.so";
+		}
+		else if (Target.Platform == UnrealTargetPlatform.Mac)
+		{
+			Library = "Mac/libtez_client.dylib";
+		}
+		if (Library != null && File.Exists(Path.Combine(PluginDirectory, "Binaries", Library)))
+		{
+			RuntimeDependencies.Add("$(PluginDir)/Binaries/" + Library);
+		}
 	}
 }

@@ -11,9 +11,11 @@ engine** — the same Rust client core and C ABI used by the Tez Unity and
 - **Auto reconnect** with exponential backoff
 - **Blueprint ready** — `UTezClient` actor component with
   BlueprintAssignable delegates
-- **Dynamic native load** — `tez_client.dll` / `.so` / `.dylib` resolved at
-  runtime from `Binaries/<platform>/`; the project builds without the
-  native library present
+- **Dynamic native load** — `tez_client.dll` resolved at runtime from
+  `Binaries/Win64/` and shipped with packaged games; the project builds
+  without the native library present
+- **Platforms** — Win64. The loader also knows Linux and macOS, but no native
+  library is included for them yet; see `com.tez.client/README.md`
 
 ## Layout
 
@@ -36,7 +38,10 @@ copy target\release\tez_client_cdylib.dll com.tez.client\Binaries\Win64\tez_clie
 ```cpp
 #include "TezClientComponent.h"
 
-UTezClient* Tez = CreateComponent<UTezClient>();
+// In the actor's constructor:
+UTezClient* Tez = CreateDefaultSubobject<UTezClient>(TEXT("Tez"));
+
+// Later, e.g. in BeginPlay (keep Tez in a UPROPERTY member):
 Tez->OnJoined.AddDynamic(this, &AMyActor::HandleJoined);
 Tez->Connect(FString("127.0.0.1:9000"), TokenBytes, FString("lobby"));
 Tez->SendInput(Vx, Vy, Facing);   // every frame

@@ -20,7 +20,8 @@ FTezEvent FTezEvent::FromAbi(const ::TezEvent& Abi)
 	Out.Target    = static_cast<int32>(Abi.target);
 	Out.RttMicros = static_cast<int64>(Abi.rtt_micros);
 
-	// `text` is NUL-terminated UTF-8, truncated by the producer to 255 + NUL.
+	// `text` is NUL-terminated UTF-8, truncated by the producer to 255 + NUL;
+	// PollEvents fetches longer ones in full.
 	Out.Text = FString(UTF8_TO_TCHAR(reinterpret_cast<const ANSICHAR*>(Abi.text)));
 
 	const uint32 Len = FMath::Min<uint32>(Abi.data_len, 256u);
@@ -117,7 +118,7 @@ bool UTezClient::Connect(const FString& ServerHost, const TArray<uint8>& Token, 
 
 	UE_LOG(LogTezClient, Log, TEXT("Tez client connecting to %s via %s%s%s (token %d bytes)."),
 	       *Target, bUseTunnel ? TEXT("WebSocket tunnel") : TEXT("UDP"),
-	       RoomArg ? TEXT(", room ") : TEXT(""), RoomArg ? RoomArg : TEXT(""),
+	       RoomArg ? TEXT(", room ") : TEXT(""), *Room,
 	       Token.Num());
 	return true;
 }
@@ -280,9 +281,20 @@ void UTezClient::PollEvents()
 		return;
 	}
 
+	::TezClient* const Source = Client; // a handler may reconnect below
 	for (int32 i = 0; i < Count; ++i)
 	{
-		const FTezEvent Ev = FTezEvent::FromAbi(Raw[i]);
+		FTezEvent Ev = FTezEvent::FromAbi(Raw[i]);
+		const TezClientLongTextFn LongText = FTezLibrary::Get().LongText;
+		if (Raw[i].text_id != 0 && LongText && Client == Source)
+		{
+			ANSICHAR Full[2048]; // a text never exceeds one datagram
+			const int32 Length = LongText(Client, Raw[i].text_id, Full, sizeof(Full));
+			if (Length > 0 && Length < static_cast<int32>(sizeof(Full)))
+			{
+				Ev.Text = FString(UTF8_TO_TCHAR(Full));
+			}
+		}
 		switch (Ev.Kind)
 		{
 		case ETezEventKind::Connected:
