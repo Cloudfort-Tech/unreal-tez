@@ -8,7 +8,7 @@
  *
  * Expected offsets (from lib.rs field order, repr(C), align 8):
  *   kind 0, game 1, pad 2, peer 4, room 8, kind16 12, pad2 14, target 16,
- *   pad_rtt 20, rtt_micros 24, text 32, data 288, data_len 544, pad3 548,
+ *   pad_rtt 20, rtt_micros 24, text 32, data 288, data_len 544, text_id 548,
  *   sizeof TezEvent = 552, alignof = 8.
  *   TezPlayer: peer 0, x 4, y 8, vx 12, vy 16, facing 20, sizeof = 24.
  *
@@ -65,7 +65,7 @@ int main()
     CHECK_OFFSET(text, 0x020);
     CHECK_OFFSET(data, 0x120);
     CHECK_OFFSET(data_len, 0x220);
-    CHECK_OFFSET(pad3, 0x224);
+    CHECK_OFFSET(text_id, 0x224);
 
     printf("sizeof(TezPlayer) = %zu (expect 24)   %s\n", sizeof(TezPlayer),
            sizeof(TezPlayer) == 24 ? "OK" : "FAIL");

@@ -100,7 +100,7 @@ bool FTezLibrary::Initialize(FString* OutError)
 	}
 	DllHandle = Handle; // from here on Fail() frees it
 
-	// Resolve the 12 exports into the function table. Names and order match
+	// Resolve the 12 required exports into the function table. Names and order match
 	// TEZ_ABI_EXPORT_NAMES in TezAbi.h one-for-one with TezAbiFunctions members.
 	static const ANSICHAR* Names[12] = {
 		"tez_client_connect",    "tez_client_destroy",     "tez_client_join_room",
@@ -138,11 +138,16 @@ bool FTezLibrary::Initialize(FString* OutError)
 			*FriendlyPath, Missing.Num(), *FString::Join(Missing, TEXT(", "))));
 	}
 
+	// Optional: older libraries do not have it, and then cut long chat texts.
+	TArray<FString> MissingOptional;
+	*reinterpret_cast<void**>(&Functions.LongText) =
+		ResolveSymbol(Handle, TEXT("tez_client_long_text"), MissingOptional);
+
 	LoadedPath = FriendlyPath;
 	bLoaded = true;
 
-	UE_LOG(LogTezClient, Log, TEXT("Tez native library loaded from '%s' (12 exports resolved)."),
-	       *FriendlyPath);
+	UE_LOG(LogTezClient, Log, TEXT("Tez native library loaded from '%s' (long texts: %s)."),
+	       *FriendlyPath, Functions.LongText ? TEXT("yes") : TEXT("no, older build"));
 	return true;
 }
 

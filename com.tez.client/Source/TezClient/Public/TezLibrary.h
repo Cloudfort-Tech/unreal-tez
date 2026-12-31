@@ -32,7 +32,7 @@ public:
 	static bool IsLoaded();
 
 	/** Resolved function table. Only valid when IsLoaded(); never null-check
-	 *  individual members after a successful Initialize. */
+	 *  individual members after a successful Initialize, except LongText. */
 	static const TezAbiFunctions& Get();
 
 	/** Full path the library was loaded from (for diagnostics). */

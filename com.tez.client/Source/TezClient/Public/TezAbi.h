@@ -15,11 +15,12 @@
  * If either ground-truth file changes, re-run tests-standalone validation.
  *
  * ABI contract summary:
- *   - 12 extern "C" (cdecl on Win64) exports over an opaque `TezClient`
- *     handle. Library file name: tez_client.dll / libtez_client.so /
+ *   - 12 required extern "C" (cdecl on Win64) exports over an opaque
+ *     `TezClient` handle, plus the optional tez_client_long_text (absent
+ *     from older builds). Library file name: tez_client.dll / libtez_client.so /
  *     libtez_client.dylib.
  *   - String fields inside TezEvent are NUL-terminated UTF-8, truncated to
- *     255 chars + NUL by the producer.
+ *     255 bytes + NUL by the producer; see TezEvent.text_id.
  *   - Usage: connect once -> per-frame poll_events + players -> send_* ->
  *     destroy. All calls are null-safe on the Rust side; redirects are
  *     followed automatically by the driver (TEZ_EV_REDIRECTED is
@@ -93,7 +94,9 @@ struct TezEvent {
     uint8_t  text[256];   /* 0x020  chat text / redirect addr (UTF-8)  */
     uint8_t  data[256];   /* 0x120  custom payload                     */
     uint32_t data_len;    /* 0x220  valid byte count of `data`         */
-    uint32_t pad3;        /* 0x224  explicit pad (lib.rs `pad3`)       */
+    uint32_t text_id;     /* 0x224  if not 0, `text` is cut: get all of */
+                          /*        it with tez_client_long_text; older */
+                          /*        libraries always leave it 0         */
 };                        /*       total: 0x228 = 552 bytes            */
 
 /* ── player snapshot — mirrors Rust `#[repr(C)] TezPlayer` (24 bytes) ──── */
@@ -122,7 +125,7 @@ TEZ_STATIC_ASSERT(offsetof(struct TezEvent, rtt_micros) == 0x018, tez_ev_rtt);
 TEZ_STATIC_ASSERT(offsetof(struct TezEvent, text) == 0x020, tez_ev_text);
 TEZ_STATIC_ASSERT(offsetof(struct TezEvent, data) == 0x120, tez_ev_data);
 TEZ_STATIC_ASSERT(offsetof(struct TezEvent, data_len) == 0x220, tez_ev_datalen);
-TEZ_STATIC_ASSERT(offsetof(struct TezEvent, pad3) == 0x224, tez_ev_pad3);
+TEZ_STATIC_ASSERT(offsetof(struct TezEvent, text_id) == 0x224, tez_ev_textid);
 
 TEZ_STATIC_ASSERT(sizeof(struct TezPlayer) == 24, tez_player_size);
 TEZ_STATIC_ASSERT(offsetof(struct TezPlayer, peer) == 0x00, tez_pl_peer);
@@ -186,6 +189,12 @@ typedef uint32_t (*TezClientPeerIdFn)(TezClient *client);
 /* tez_client_state — lib.rs L403. One of TEZ_PHASE_* (0-5). */
 typedef uint8_t (*TezClientStateFn)(TezClient *client);
 
+/* tez_client_long_text — optional. Copies the full text of an event with a
+ * nonzero text_id into out (NUL-terminated if it fits into cap). Returns its
+ * length in bytes without the NUL, -1 for an unknown id. */
+typedef int32_t (*TezClientLongTextFn)(TezClient *client, uint32_t text_id,
+                                       char *out, size_t cap);
+
 /* ── resolved symbol table (filled by FTezLibrary) ─────────────────────── */
 typedef struct TezAbiFunctions {
     TezClientConnectFn    Connect;
@@ -200,9 +209,10 @@ typedef struct TezAbiFunctions {
     TezClientPlayersFn    Players;
     TezClientPeerIdFn     PeerId;
     TezClientStateFn      State;
+    TezClientLongTextFn   LongText; /* optional: NULL with older libraries */
 } TezAbiFunctions;
 
-/* The exact 12 export names, one per TezAbiFunctions member (order matters
+/* The 12 required export names, one per TezAbiFunctions member (order matters
  * for the loader's paired name/symbol loop). */
 #define TEZ_ABI_EXPORT_NAMES                                                         \
     TEZ_ABI_EXPORT(Connect,    "tez_client_connect")                                  \

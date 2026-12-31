@@ -136,10 +136,12 @@ loads a built `tez_client.dll` and resolves all 12 exports at runtime.
 
 ## Notes & limits
 
-- Strings crossing the boundary are UTF-8, truncated at 255 chars (`text`) /
-  256 bytes (`data`) — matching the C ABI.
+- Custom payloads (`data`) are limited to 256 bytes. Chat texts over 255 bytes
+  arrive in full with a native library that exports `tez_client_long_text`;
+  older ones, including the bundled DLL, cut them there.
 - The component ticks automatically; polling drains up to 64 events per frame
-  (excess carries to the next frame — never lost).
+  (excess carries to the next frame; older native libraries, including the
+  bundled DLL, drop it).
 - Movement input is unreliable by design; send it every tick.
 - Tested against UE 5.3+ API surface; the plugin was authored and ABI-validated
   without a local Unreal install, so report any build-ide quirks upstream.
